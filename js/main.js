@@ -1,209 +1,193 @@
-
-const calcularDiferencia = (primeraCantidad, segundaCantidad) =>
-    primeraCantidad - segundaCantidad;
-function recomendarExperiencia(opcion) {
-    if (opcion === "1") {
-        return "Espejo Mágico";
-    }
-
-    if (opcion === "2") {
-        return "Cabina 360";
-    }
-
-    if (opcion === "3") {
-        return "Espejo Mágico + Cabina 360";
-    }
-
-    return "";
-}
-function obtenerPrecioServicio(opcion) {
-    if (opcion === "1") {
-        return 3900;
-    }
-
-    if (opcion === "2") {
-        return 3200;
-    }
-
-    if (opcion === "3") {
-        return 6500;
-    }
-
-    return 0;
-}
-
-
-function evaluarPresupuesto(presupuesto, precio, servicio, nombreCliente, tipoEvento) {
-
-    if (!(presupuesto > 0)) {
-        alert("Ingresa un presupuesto válido mayor a $0.");
-        return;
-    }
-
-    if (presupuesto >= precio) {
-        const restante = calcularDiferencia(presupuesto, precio);
-
-        alert(
-            "Hola " + nombreCliente +
-            ", para tu " + tipoEvento +
-            " te recomendamos " + servicio +
-            ". Su precio es $" + precio +
-            " MXN y está dentro de tu presupuesto." +
-            " Te sobran $" + restante + " MXN."
-        );
-
-    } else {
-        const faltante = calcularDiferencia(precio, presupuesto);
-
-        alert(
-            "Hola " + nombreCliente +
-            ", para tu " + tipoEvento +
-            " te recomendamos " + servicio +
-            ". Su precio es $" + precio +
-            " MXN. Te faltan $" + faltante +
-            " MXN para contratarlo."
-        );
-    }
-}
-
-function procesarExperiencia(opcion, nombreCliente, tipoEvento) {
-    const servicio = recomendarExperiencia(opcion);
-    const precio = obtenerPrecioServicio(opcion);
-
-    if (precio === 0) {
-        alert("Opción no válida. Intenta nuevamente.");
-        return;
-    }
-
-    let presupuesto = 0;
-    let respuesta = "";
-
-    while (respuesta !== null && !(presupuesto > 0)) {
-        respuesta = prompt("¿Qué presupuesto destinarías a esta experiencia?");
-
-        if (respuesta !== null) {
-            presupuesto = Number(respuesta);
-
-            if (!(presupuesto > 0)) {
-                alert("Ingresa un presupuesto válido mayor a $0.");
-            }
-        }
-    }
-
-    if (presupuesto > 0) {
-        evaluarPresupuesto(
-            presupuesto,
-            precio,
-            servicio,
-            nombreCliente,
-            tipoEvento
-        );
-    }
-}
-
-const servicios = [
+const catalogo = [
     "Espejo Mágico",
     "Cabina 360",
-    "Teléfono de mensajes",
-    "Espejo Selfie",
-    "Paquete Espejo + 360",
-    "Cabina de prueba"
+    "Letras gigantes",
+    "Barra de bebidas",
+    "Recuerdos personalizados",
+    "Barra de snacks",
+    "Corazón LED"
 ];
-function administrarCatalogo() {
-    const servicioEliminado = servicios.pop();
-    console.log("Servicio retirado: " + servicioEliminado);
-    servicios.push("Corazón LED");
-    servicios.unshift("Cabina Inflable");
-    servicios.splice(0, 1, "Cabina de fotos inflable");
-}
-function listarServicios(lista) {
-    let mensaje = "CATÁLOGO FESTIV\n";
-    mensaje += "(Incluye servicios en desarrollo)\n\n";
 
-    for (const servicio of lista) {
-        mensaje += "• " + servicio + "\n";
-        console.log("Servicio: " + servicio);
+const seleccion = [];
+
+function listarServicios() {
+    let mensaje = "SERVICIOS DISPONIBLES EN FESTIV\n\n";
+    let numero = 1;
+
+    for (const servicio of catalogo) {
+        mensaje += numero + ". " + servicio + "\n";
+        numero++;
     }
 
     return mensaje;
 }
 
-function consultarCatalogo() {
 
-    alert(listarServicios(servicios));
-
-    const busqueda = prompt(
-        "¿Qué servicio deseas buscar?\n" +
-        "Puedes escribir una palabra, por ejemplo: espejo"
+function agregarServicio() {
+    const respuesta = prompt(
+        listarServicios() +
+        "\n¿Qué número de servicio deseas agregar?"
     );
 
-    if (busqueda === null || busqueda.trim() === "") {
-        return;
-    }
+    if (respuesta === null) {
+        alert("Cancelaste la selección del servicio.");
+    } else {
+        const numeroElegido = Number(respuesta);
+        const indice = numeroElegido - 1;
+        const servicioElegido = catalogo[indice];
 
-    const textoBuscado = busqueda.trim().toLowerCase();
-    let servicioEncontrado = "";
-    for (const servicio of servicios) {
-        if (
-            servicioEncontrado === "" &&
-            servicio.toLowerCase().includes(textoBuscado)
-        ) {
-            servicioEncontrado = servicio;
+        if (!catalogo.includes(servicioElegido)) {
+            alert("Selecciona un número válido.");
+        } else if (seleccion.includes(servicioElegido)) {
+            alert("Este servicio ya está en tu selección.");
+        } else {
+            seleccion.push(servicioElegido);
+            alert("Agregaste: " + servicioElegido);
         }
     }
-    if (servicios.includes(servicioEncontrado)) {
-        const posicion = servicios.indexOf(servicioEncontrado);
+}
+function mostrarSeleccion() {
+    let mensaje = "MI SELECCIÓN FESTIV\n\n";
+    let numero = 1;
 
-        alert(
-            "Servicio encontrado: " + servicioEncontrado +
-            "\nPosición en el catálogo: " + posicion
-        );
-
-        console.log(
-            "Servicio encontrado: " + servicioEncontrado +
-            ". Posición: " + posicion
-        );
+    if (seleccion.length === 0) {
+        mensaje += "Todavía no has agregado servicios.";
     } else {
-        alert("No encontramos ese servicio en el catálogo.");
+        for (const servicio of seleccion) {
+            mensaje += numero + ". " + servicio + "\n";
+            numero++;
+        }
+    }
 
-        console.log("Servicio no encontrado: " + busqueda);
+    return mensaje;
+}
+
+function quitarUltimoServicio() {
+    if (seleccion.length === 0) {
+        alert("Todavía no tienes servicios para eliminar.");
+    } else {
+        const servicioEliminado = seleccion.pop();
+
+        alert("Eliminaste de tu selección: " + servicioEliminado);
     }
 }
-administrarCatalogo();
-let nombreCliente = prompt("¿Cuál es tu nombre?");
 
-if (nombreCliente === null || nombreCliente.trim() === "") {
-    nombreCliente = "cliente";
+function cambiarServicio() {
+    if (seleccion.length === 0) {
+        alert("Todavía no tienes servicios para cambiar.");
+    } else {
+        const respuesta = prompt(
+            mostrarSeleccion() +
+            "\n¿Qué número de servicio deseas cambiar?"
+        );
+
+        if (respuesta !== null) {
+            const indice = Number(respuesta) - 1;
+            const servicioAnterior = seleccion[indice];
+
+            if (!seleccion.includes(servicioAnterior)) {
+                alert("Selecciona un número válido.");
+            } else {
+                const nuevaRespuesta = prompt(
+                    listarServicios() +
+                    "\n¿Qué servicio deseas agregar en su lugar?"
+                );
+
+                if (nuevaRespuesta !== null) {
+                    const nuevoIndice = Number(nuevaRespuesta) - 1;
+                    const nuevoServicio = catalogo[nuevoIndice];
+
+                    if (!catalogo.includes(nuevoServicio)) {
+                        alert("Selecciona un número válido.");
+                    } else if (seleccion.includes(nuevoServicio)) {
+                        alert("Ese servicio ya está en tu selección.");
+                    } else {
+                        seleccion.splice(indice, 1, nuevoServicio);
+
+                        alert(
+                            "Cambiaste " + servicioAnterior +
+                            " por " + nuevoServicio + "."
+                        );
+                    }
+                }
+            }
+        }
+    }
 }
 
-let tipoEvento = prompt("¿Qué tipo de evento organizarás?");
+function buscarServicio() {
+    const respuesta = prompt(
+        listarServicios() +
+        "\n¿Qué número de servicio deseas buscar en tu selección?"
+    );
 
-if (tipoEvento === null || tipoEvento.trim() === "") {
-    tipoEvento = "evento";
+    if (respuesta !== null) {
+        const indice = Number(respuesta) - 1;
+        const servicioBuscado = catalogo[indice];
+
+        if (!catalogo.includes(servicioBuscado)) {
+            alert("Selecciona un número válido.");
+        } else if (seleccion.includes(servicioBuscado)) {
+            const posicion = seleccion.indexOf(servicioBuscado);
+
+            alert(
+                "Encontramos " + servicioBuscado +
+                " en la posición " + (posicion + 1) +
+                " de tu selección."
+            );
+        } else {
+            alert("Este servicio todavía no está en tu selección.");
+        }
+    }
+}
+
+function administrarServicios() {
+    let administrando = true;
+
+    while (administrando) {
+        const opcion = prompt(
+            mostrarSeleccion() +
+            "\n\nADMINISTRAR SERVICIOS FESTIV\n\n" +
+            "1. Agregar servicio\n" +
+            "2. Quitar el último servicio\n" +
+            "3. Cambiar un servicio\n" +
+            "4. Buscar un servicio\n" +
+            "5. Volver al menú principal"
+        );
+
+        if (opcion === "1") {
+            agregarServicio();
+        } else if (opcion === "2") {
+            quitarUltimoServicio();
+        } else if (opcion === "3") {
+            cambiarServicio();
+        } else if (opcion === "4") {
+            buscarServicio();
+        } else if (opcion === "5" || opcion === null) {
+            administrando = false;
+        } else {
+            alert("Selecciona una opción válida.");
+        }
+    }
 }
 let continuar = true;
 
 while (continuar) {
-
     const opcion = prompt(
-        "BIENVENIDO A FESTIV\n\n" +
-        "1. Cotizar fotografías\n" +
-        "2. Cotizar videos\n" +
-        "3. Cotizar fotografías y videos\n" +
-        "4. Consultar catálogo de servicios\n\n" +
-        "Escribe salir para terminar."
+        "FESTIV - ORGANIZA TU EVENTO\n\n" +
+        "1. Explorar y administrar servicios\n" +
+        "2. Ver mi selección\n" +
+        "3. Salir"
     );
 
-    if (opcion === null || opcion.trim().toLowerCase() === "salir") {
+    if (opcion === "1") {
+        administrarServicios();
+    } else if (opcion === "2") {
+        alert(mostrarSeleccion());
+    } else if (opcion === "3" || opcion === null) {
         continuar = false;
-    } else if (opcion.trim() === "4") {
-        consultarCatalogo();
     } else {
-        procesarExperiencia(
-            opcion.trim(),
-            nombreCliente,
-            tipoEvento
-        );
+        alert("Selecciona una opción válida.");
     }
 }
 
